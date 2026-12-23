@@ -12,6 +12,7 @@
 
   // UI elements
   const hudLevel = document.getElementById("hud-level");
+  const hudGate = document.getElementById("hud-gate");
   const hudStatus = document.getElementById("hud-status");
   const hudTime = document.getElementById("hud-time");
   const hudPar = document.getElementById("hud-par");
@@ -127,6 +128,7 @@
     };
 
     hudLevel.textContent = `${levelData.id} / ${levels.length}`;
+    if (hudGate) hudGate.textContent = levelData.bay.label;
     hudPar.textContent = formatTime(levelData.parTime);
     hudTime.textContent = "00:00";
     hudHint.textContent = levelData.hint;
@@ -515,7 +517,7 @@
       }
     }
 
-    // Small background gate stand markings (upper apron)
+    // Multiple airport gate stands with visible gate numbers & parking zones
     const gates = [
       { x: 140, label: "G1" },
       { x: 380, label: "G2" },
@@ -523,27 +525,35 @@
       { x: 960, label: "G4" },
     ];
     for (const g of gates) {
-      ctx.strokeStyle = "rgba(255, 92, 92, 0.35)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(g.x - 42, 198, 84, 54);
+      // Shaded parking zone
+      ctx.fillStyle = "rgba(245, 183, 0, 0.06)";
+      ctx.fillRect(g.x - 46, 194, 92, 62);
 
-      ctx.strokeStyle = "rgba(245, 183, 0, 0.38)";
+      // Red equipment-restraint parking box
+      ctx.strokeStyle = "rgba(255, 92, 92, 0.5)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(g.x - 46, 194, 92, 62);
+
+      // Yellow lead-in line & stop bar
+      ctx.strokeStyle = "rgba(245, 183, 0, 0.55)";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(g.x, 175);
-      ctx.lineTo(g.x, 242);
+      ctx.lineTo(g.x, 244);
+      ctx.moveTo(g.x - 16, 244);
+      ctx.lineTo(g.x + 16, 244);
       ctx.stroke();
 
-      // Stop bar
-      ctx.beginPath();
-      ctx.moveTo(g.x - 14, 242);
-      ctx.lineTo(g.x + 14, 242);
-      ctx.stroke();
-
-      ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
-      ctx.font = "bold 11px 'Segoe UI', sans-serif";
+      // Gate number sign badge
+      ctx.fillStyle = "#1a222b";
+      ctx.fillRect(g.x - 18, 178, 36, 16);
+      ctx.strokeStyle = "#f5b700";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(g.x - 18, 178, 36, 16);
+      ctx.fillStyle = "#f5b700";
+      ctx.font = "bold 10px 'Segoe UI', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(g.label, g.x, 214);
+      ctx.fillText(g.label, g.x, 190);
     }
 
     // Taxiway label
@@ -808,6 +818,23 @@
       aircraft.wingspan,
       false
     );
+
+    // Assigned destination gate badge above the active aircraft
+    const badgeText = `→ ${levelData.bay.label}`;
+    ctx.save();
+    ctx.font = "bold 11px 'Segoe UI', sans-serif";
+    const bw = Math.max(76, ctx.measureText(badgeText).width + 18);
+    const bx = aircraft.x - bw / 2;
+    const by = aircraft.y - 44;
+    ctx.fillStyle = "rgba(17, 22, 28, 0.88)";
+    ctx.fillRect(bx, by, bw, 20);
+    ctx.strokeStyle = hitched ? "#2ed573" : "#f5b700";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(bx, by, bw, 20);
+    ctx.fillStyle = hitched ? "#2ed573" : "#f5b700";
+    ctx.textAlign = "center";
+    ctx.fillText(badgeText, aircraft.x, by + 14);
+    ctx.restore();
 
     // Nose wheel hitch indicator ring & connect prompt when unhitched
     if (!hitched) {
