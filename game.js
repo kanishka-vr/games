@@ -54,7 +54,12 @@
 
   function initTraffic(levelId = 1) {
     // Designated eastbound (y=561) and westbound (y=581) lanes on the SERVICE ROAD
-    const speedBoost = levelId >= 6 ? 1.35 : levelId >= 4 ? 1.18 : 1.0;
+    const speedBoost =
+      levelId >= 10 ? 1.65 :
+      levelId >= 8 ? 1.5 :
+      levelId >= 6 ? 1.35 :
+      levelId >= 4 ? 1.18 : 1.0;
+
     traffic = [
       { kind: "fuel", x: 140, y: 561, dir: 1, baseSpeed: 68 * speedBoost, speed: 68 * speedBoost, w: 46, h: 16, color: "#d9534f", label: "FUEL" },
       { kind: "baggage", x: 640, y: 561, dir: 1, baseSpeed: 56 * speedBoost, speed: 56 * speedBoost, w: 38, h: 14, color: "#3aa0ff", label: "BAG" },
@@ -87,6 +92,34 @@
         h: 16,
         color: "#a78bfa",
         label: "BUS",
+      });
+    }
+    if (levelId >= 8) {
+      traffic.push({
+        kind: "fire",
+        x: 840,
+        y: 561,
+        dir: 1,
+        baseSpeed: 74 * speedBoost,
+        speed: 74 * speedBoost,
+        w: 46,
+        h: 16,
+        color: "#ff5c5c",
+        label: "ARFF",
+      });
+    }
+    if (levelId >= 9) {
+      traffic.push({
+        kind: "followme",
+        x: 680,
+        y: 581,
+        dir: -1,
+        baseSpeed: 78 * speedBoost,
+        speed: 78 * speedBoost,
+        w: 32,
+        h: 14,
+        color: "#f5b700",
+        label: "FM-1",
       });
     }
   }
@@ -178,14 +211,14 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         return {
-          unlocked: Math.max(6, Number(parsed.unlocked) || 6),
+          unlocked: 10,
           completed: parsed.completed || {},
         };
       }
     } catch (_) {
       // ignore storage errors
     }
-    return { unlocked: 6, completed: {} };
+    return { unlocked: 10, completed: {} };
   }
 
   function saveProgress() {
