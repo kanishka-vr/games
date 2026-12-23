@@ -30,6 +30,13 @@
   const resultMessage = document.getElementById("result-message");
   const resultMeta = document.getElementById("result-meta");
   const btnResultNext = document.getElementById("btn-result-next");
+  const btnSound = document.getElementById("btn-sound");
+  const audio = window.TUG_AUDIO || null;
+
+  function syncSoundButton() {
+    if (!btnSound || !audio) return;
+    btnSound.textContent = audio.isEnabled() ? "Sound: ON" : "Sound: OFF";
+  }
 
   // Progress state
   const progress = loadProgress();
@@ -174,6 +181,7 @@
         if (trafficPenaltyCooldown <= 0) {
           addScore(-25);
           trafficPenaltyCooldown = 1.0;
+          if (audio) audio.playWarning();
         }
       }
 
@@ -352,6 +360,7 @@
     if (hitched) {
       hitched = false;
       hudHint.textContent = "Unhitched. Drive close to the aircraft nose wheel and press Space to reconnect.";
+      if (audio) audio.playHitch(false);
       updateStatusHud();
       return;
     }
@@ -360,6 +369,7 @@
     if (dist <= 62) {
       hitched = true;
       hudHint.textContent = `Connected! Pull the aircraft into ${levelData.bay.label}.`;
+      if (audio) audio.playHitch(true);
       updateStatusHud();
     }
   }
@@ -460,6 +470,10 @@
     const parBonus = elapsed <= levelData.parTime ? 200 : 0;
     const earned = 500 + parBonus;
     addScore(earned);
+    if (audio) {
+      audio.updateEngine(0, false);
+      audio.playLevelComplete();
+    }
 
     const isFinal = currentLevelIndex === levels.length - 1;
     resultEyebrow.textContent = isFinal ? "SHIFT COMPLETE" : "GATE CLEARED";
@@ -473,6 +487,10 @@
   function triggerCrash(reason) {
     mode = "crashed";
     addScore(-150);
+    if (audio) {
+      audio.updateEngine(0, false);
+      audio.playCollision();
+    }
     showWarning(`⚠ ${reason} (-150 pts)`, 3.0);
     resultEyebrow.textContent = "GROUND INCIDENT";
     resultTitle.textContent = "Collision!";
@@ -597,6 +615,11 @@
       aircraft.angle += diff * Math.min(1, dt * 6);
       aircraft.x = desiredNoseX - Math.cos(aircraft.angle) * noseOffset;
       aircraft.y = desiredNoseY - Math.sin(aircraft.angle) * noseOffset;
+    }
+
+    if (tug) {
+      const ratio = Math.abs(tug.speed) / (hitched ? 135 : 220);
+      if (audio) audio.updateEngine(ratio, true);
     }
 
     const crashReason = checkCollisions();
@@ -1210,7 +1233,18 @@
     keys[e.code] = false;
   });
 
-  document.getElementById("btn-play").addEventListener("click", () => startLevel(0));
+  if (btnSound && audio) {
+    syncSoundButton();
+    btnSound.addEventListener("click", () => {
+      audio.toggle();
+      syncSoundButton();
+    });
+  }
+
+  document.getElementById("btn-play").addEventListener("click", () => {
+    if (audio) audio.unlock();
+    startLevel(0);
+  });
   document.getElementById("btn-menu-levels").addEventListener("click", () => {
     buildLevelGrid();
     showOverlay(overlayLevels);

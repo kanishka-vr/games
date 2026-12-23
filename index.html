@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2D Airport Tug</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <div class="app-shell">
     <header class="hud">
@@ -42,6 +44,7 @@
       </div>
 
       <div class="hud-actions">
+        <button id="btn-sound" class="btn btn-secondary" type="button" title="Toggle Sound">Sound: ON</button>
         <button id="btn-levels" class="btn btn-secondary" type="button">Levels</button>
         <button id="btn-restart" class="btn btn-secondary" type="button" title="Restart (R)">Restart</button>
         <button id="btn-pause" class="btn btn-secondary" type="button" title="Pause (P)">Pause</button>
@@ -58,10 +61,12 @@
             <p class="eyebrow">GROUND OPERATIONS SIMULATOR</p>
             <h2>AIRPORT TUG</h2>
             <p class="subtitle">
-              Drive the pushback tug, hitch to the aircraft nose wheel, and guide it safely into the marked parking bay across <strong>10 levels</strong>.
+              Drive the pushback tug, hitch to the aircraft nose wheel, and guide it safely into the marked parking bay
+              across <strong>10 levels</strong>.
             </p>
             <div class="controls-grid">
-              <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>&uarr;</kbd><kbd>&larr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd><span>Drive &amp; Steer</span></div>
+              <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or
+                <kbd>&uarr;</kbd><kbd>&larr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd><span>Drive &amp; Steer</span></div>
               <div><kbd>Space</kbd><span>Hitch / Unhitch</span></div>
               <div><kbd>R</kbd><span>Restart Level</span></div>
               <div><kbd>P</kbd><span>Pause</span></div>
@@ -122,6 +127,8 @@
   </div>
 
   <script src="levels.js"></script>
+  <script src="audio.js"></script>
   <script src="game.js"></script>
 </body>
+
 </html>
