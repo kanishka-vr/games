@@ -43,6 +43,14 @@
   let aircraft = null;
   let levelData = null;
   let traffic = [];
+  let warningText = "";
+  let warningTimer = 0;
+
+  function showWarning(msg, duration = 1.6) {
+    warningText = msg;
+    warningTimer = duration;
+    hudHint.textContent = msg;
+  }
 
   function initTraffic() {
     // Designated eastbound (y=561) and westbound (y=581) lanes on the SERVICE ROAD
@@ -62,11 +70,13 @@
         { x: tug.x, y: tug.y, r: 42 },
         { x: aircraft.x, y: aircraft.y, r: 62 },
       ];
+      let blockedByPlayer = false;
       for (const t of checkTargets) {
         const ahead = (t.x - v.x) * v.dir;
         const lateral = Math.abs(t.y - v.y);
         if (ahead > 0 && ahead < 85 && lateral < t.r * 0.55) {
           shouldYield = true;
+          blockedByPlayer = true;
           break;
         }
       }
@@ -79,6 +89,10 @@
           shouldYield = true;
           break;
         }
+      }
+
+      if (blockedByPlayer) {
+        showWarning("⚠ WARNING: Blocking airport traffic! Please clear the service road.", 0.6);
       }
 
       const targetSpeed = shouldYield ? 0 : v.baseSpeed;
@@ -320,6 +334,20 @@
         }
       }
     }
+
+    // Collision detection against moving airport traffic vehicles
+    for (const v of traffic) {
+      const vx = v.x - v.w / 2;
+      const vy = v.y - v.h / 2;
+      if (rectCircleHit(vx, vy, v.w, v.h, tug.x, tug.y, 13)) {
+        return `Tug collided with ${v.label} service vehicle.`;
+      }
+      for (const p of planePoints) {
+        if (rectCircleHit(vx, vy, v.w, v.h, p.x, p.y, p.r)) {
+          return `Aircraft struck ${v.label} service vehicle.`;
+        }
+      }
+    }
     return null;
   }
 
@@ -353,6 +381,7 @@
 
   function triggerCrash(reason) {
     mode = "crashed";
+    showWarning(`⚠ ${reason}`, 3.0);
     resultEyebrow.textContent = "GROUND INCIDENT";
     resultTitle.textContent = "Collision!";
     resultMessage.textContent = reason;
@@ -456,6 +485,10 @@
     if (crashReason) {
       triggerCrash(crashReason);
       return;
+    }
+
+    if (warningTimer > 0) {
+      warningTimer = Math.max(0, warningTimer - dt);
     }
 
     updateTraffic(dt);
@@ -985,6 +1018,27 @@
     ctx.restore();
   }
 
+  function drawWarningBanner() {
+    if (warningTimer <= 0 || !warningText) return;
+    ctx.save();
+    ctx.font = "bold 13px 'Segoe UI', sans-serif";
+    const textW = ctx.measureText(warningText).width;
+    const boxW = Math.min(CANVAS_W - 60, textW + 34);
+    const boxX = (CANVAS_W - boxW) / 2;
+    const boxY = 116;
+
+    ctx.fillStyle = "rgba(17, 22, 28, 0.9)";
+    ctx.fillRect(boxX, boxY, boxW, 30);
+    ctx.strokeStyle = "#ff5c5c";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(boxX, boxY, boxW, 30);
+
+    ctx.fillStyle = "#ffcf5c";
+    ctx.textAlign = "center";
+    ctx.fillText(warningText, CANVAS_W / 2, boxY + 20);
+    ctx.restore();
+  }
+
   function render() {
     drawApron();
     if (!levelData) return;
@@ -995,6 +1049,7 @@
     drawTowBar();
     drawAircraft();
     drawTug();
+    drawWarningBanner();
   }
 
   function loop(now) {
