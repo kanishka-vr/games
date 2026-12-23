@@ -887,8 +887,9 @@
     ctx.fillStyle = inBay ? "rgba(46, 213, 115, 0.28)" : "rgba(46, 213, 115, 0.12)";
     ctx.fillRect(x, y, bay.w, bay.h);
 
-    // Outer wingtip clearance box
-    ctx.strokeStyle = "#2ed573";
+    // Outer wingtip clearance box with subtle pulse
+    const bayPulse = 0.65 + 0.35 * Math.sin(performance.now() * 0.004);
+    ctx.strokeStyle = `rgba(46, 213, 115, ${bayPulse})`;
     ctx.lineWidth = 3;
     ctx.setLineDash([12, 8]);
     ctx.strokeRect(x, y, bay.w, bay.h);
@@ -1167,11 +1168,25 @@
     ctx.fillStyle = "#1f2a35";
     ctx.fillRect(2, -tug.h / 2 + 4, 14, tug.h - 8);
 
-    // Beacon light
+    // Smooth animated beacon glow
+    const pulse = 0.55 + 0.45 * Math.sin(performance.now() * 0.008);
+    ctx.fillStyle = hitched
+      ? `rgba(46, 213, 115, ${pulse * 0.45})`
+      : `rgba(255, 107, 53, ${pulse * 0.45})`;
+    ctx.beginPath();
+    ctx.arc(-6, 0, 9 + pulse * 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Beacon light core
     ctx.fillStyle = hitched ? "#2ed573" : "#ff6b35";
     ctx.beginPath();
     ctx.arc(-6, 0, 4, 0, Math.PI * 2);
     ctx.fill();
+
+    // Tug headlights
+    ctx.fillStyle = "rgba(255, 246, 176, 0.85)";
+    ctx.fillRect(tug.w / 2 - 2, -tug.h / 2 + 3, 2, 4);
+    ctx.fillRect(tug.w / 2 - 2, tug.h / 2 - 7, 2, 4);
 
     ctx.restore();
   }

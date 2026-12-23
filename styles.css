@@ -384,7 +384,36 @@ kbd {
 }
 
 @media (max-width: 720px) {
-  .controls-grid {
+  .app-shell {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .hud {
+    padding: 8px 12px;
+    gap: 10px;
+  }
+
+  .hud-stats {
+    gap: 12px;
+  }
+
+  .hud-actions {
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .panel {
+    padding: 18px 16px;
+  }
+
+  .panel h2 {
+    font-size: 1.35rem;
+  }
+
+  .controls-grid,
+  .guide-grid {
     grid-template-columns: 1fr;
   }
 
