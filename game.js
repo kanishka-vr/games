@@ -189,11 +189,6 @@
   }
 
   function checkCollisions() {
-    // Tug bounds
-    if (tug.x < 18 || tug.x > CANVAS_W - 18 || tug.y < 18 || tug.y > CANVAS_H - 18) {
-      return "Tug left the apron boundary.";
-    }
-
     // Aircraft center bounds
     if (
       aircraft.x < 35 ||
@@ -313,6 +308,27 @@
 
     tug.x += Math.cos(tug.angle) * tug.speed * dt;
     tug.y += Math.sin(tug.angle) * tug.speed * dt;
+
+    // Keep the tug smoothly inside the airport apron boundaries
+    const margin = 38;
+    const minX = margin;
+    const maxX = CANVAS_W - margin;
+    const minY = margin;
+    const maxY = CANVAS_H - margin;
+    if (tug.x < minX) {
+      tug.x = minX;
+      tug.speed *= 0.2;
+    } else if (tug.x > maxX) {
+      tug.x = maxX;
+      tug.speed *= 0.2;
+    }
+    if (tug.y < minY) {
+      tug.y = minY;
+      tug.speed *= 0.2;
+    } else if (tug.y > maxY) {
+      tug.y = maxY;
+      tug.speed *= 0.2;
+    }
 
     // Tow bar physics when hitched
     if (hitched) {
