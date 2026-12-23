@@ -341,30 +341,215 @@
   }
 
   // Rendering
+  function drawRunway() {
+    const rwY = 26;
+    const rwH = 74;
+
+    // Dark asphalt runway strip
+    ctx.fillStyle = "#1f2429";
+    ctx.fillRect(20, rwY, CANVAS_W - 40, rwH);
+
+    // Side edge lines (white)
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(26, rwY + 4);
+    ctx.lineTo(CANVAS_W - 26, rwY + 4);
+    ctx.moveTo(26, rwY + rwH - 4);
+    ctx.lineTo(CANVAS_W - 26, rwY + rwH - 4);
+    ctx.stroke();
+
+    // Threshold piano keys (left & right)
+    ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+    for (let i = 0; i < 6; i++) {
+      const ky = rwY + 10 + i * 9.5;
+      ctx.fillRect(32, ky, 26, 5);
+      ctx.fillRect(CANVAS_W - 58, ky, 26, 5);
+    }
+
+    // Runway numbers
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+    ctx.font = "bold 20px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.translate(92, rwY + rwH / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.fillText("09", 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+    ctx.font = "bold 20px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.translate(CANVAS_W - 92, rwY + rwH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("27", 0, 0);
+    ctx.restore();
+
+    // Aiming point markers
+    ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+    ctx.fillRect(190, rwY + 14, 48, 12);
+    ctx.fillRect(190, rwY + rwH - 26, 48, 12);
+    ctx.fillRect(CANVAS_W - 238, rwY + 14, 48, 12);
+    ctx.fillRect(CANVAS_W - 238, rwY + rwH - 26, 48, 12);
+
+    // Centerline dashes
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([28, 22]);
+    ctx.beginPath();
+    ctx.moveTo(125, rwY + rwH / 2);
+    ctx.lineTo(CANVAS_W - 125, rwY + rwH / 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawTaxiwaysAndRoads() {
+    // Connector taxiways from runway to main apron
+    const connectors = [220, 550, 880];
+    for (const cx of connectors) {
+      ctx.fillStyle = "#262c33";
+      ctx.fillRect(cx - 32, 100, 64, 44);
+
+      // Hold-short double yellow lines (solid + dashed)
+      ctx.strokeStyle = "#f5b700";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - 30, 110);
+      ctx.lineTo(cx + 30, 110);
+      ctx.stroke();
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(cx - 30, 116);
+      ctx.lineTo(cx + 30, 116);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Taxiway centerline leading into apron
+      ctx.beginPath();
+      ctx.moveTo(cx, 100);
+      ctx.lineTo(cx, 175);
+      ctx.stroke();
+    }
+
+    // Horizontal main taxiway lane
+    ctx.strokeStyle = "rgba(245, 183, 0, 0.72)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(45, 175);
+    ctx.lineTo(CANVAS_W - 45, 175);
+    ctx.stroke();
+
+    // Service road for tugs along bottom apron
+    const roadY = 550;
+    const roadH = 42;
+    ctx.fillStyle = "#252b32";
+    ctx.fillRect(20, roadY, CANVAS_W - 40, roadH);
+
+    // Service road white borders
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(20, roadY + 2);
+    ctx.lineTo(CANVAS_W - 20, roadY + 2);
+    ctx.moveTo(20, roadY + roadH - 2);
+    ctx.lineTo(CANVAS_W - 20, roadY + roadH - 2);
+    ctx.stroke();
+
+    // Service road dashed yellow centerline
+    ctx.strokeStyle = "rgba(245, 183, 0, 0.55)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([14, 14]);
+    ctx.beginPath();
+    ctx.moveTo(30, roadY + roadH / 2);
+    ctx.lineTo(CANVAS_W - 30, roadY + roadH / 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Zebra crosswalks on service road
+    const crosswalks = [180, 550, 920];
+    ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+    for (const wx of crosswalks) {
+      for (let i = 0; i < 4; i++) {
+        ctx.fillRect(wx - 12, roadY + 6 + i * 8, 24, 4);
+      }
+    }
+
+    // Small background gate stand markings (upper apron)
+    const gates = [
+      { x: 140, label: "G1" },
+      { x: 380, label: "G2" },
+      { x: 720, label: "G3" },
+      { x: 960, label: "G4" },
+    ];
+    for (const g of gates) {
+      ctx.strokeStyle = "rgba(255, 92, 92, 0.35)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(g.x - 42, 198, 84, 54);
+
+      ctx.strokeStyle = "rgba(245, 183, 0, 0.38)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(g.x, 175);
+      ctx.lineTo(g.x, 242);
+      ctx.stroke();
+
+      // Stop bar
+      ctx.beginPath();
+      ctx.moveTo(g.x - 14, 242);
+      ctx.lineTo(g.x + 14, 242);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
+      ctx.font = "bold 11px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(g.label, g.x, 214);
+    }
+
+    // Taxiway label
+    ctx.fillStyle = "rgba(245, 183, 0, 0.55)";
+    ctx.font = "bold 11px 'Segoe UI', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("TWY ALPHA", 50, 166);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+    ctx.fillText("SERVICE ROAD", 50, 542);
+  }
+
   function drawApron() {
-    ctx.fillStyle = "#2d353e";
+    // Grass airport infield perimeter
+    ctx.fillStyle = "#263829";
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-    // Subtle concrete grid
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.045)";
+    // Main concrete apron
+    ctx.fillStyle = "#313942";
+    ctx.fillRect(14, 14, CANVAS_W - 28, CANVAS_H - 28);
+
+    // Subtle concrete expansion joint grid
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
     ctx.lineWidth = 1;
-    for (let x = 0; x <= CANVAS_W; x += 55) {
+    for (let x = 14; x <= CANVAS_W - 14; x += 55) {
       ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, CANVAS_H);
+      ctx.moveTo(x, 14);
+      ctx.lineTo(x, CANVAS_H - 14);
       ctx.stroke();
     }
-    for (let y = 0; y <= CANVAS_H; y += 55) {
+    for (let y = 14; y <= CANVAS_H - 14; y += 55) {
       ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(CANVAS_W, y);
+      ctx.moveTo(14, y);
+      ctx.lineTo(CANVAS_W - 14, y);
       ctx.stroke();
     }
 
-    // Perimeter yellow line
-    ctx.strokeStyle = "rgba(245, 183, 0, 0.35)";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(12, 12, CANVAS_W - 24, CANVAS_H - 24);
+    // Runway, taxiways, gates & service roads
+    drawRunway();
+    drawTaxiwaysAndRoads();
+
+    // Apron perimeter safety line (yellow)
+    ctx.strokeStyle = "rgba(245, 183, 0, 0.45)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(18, 18, CANVAS_W - 36, CANVAS_H - 36);
   }
 
   function drawBay(bay) {
@@ -372,16 +557,41 @@
     const y = bay.y - bay.h / 2;
 
     const inBay = isAircraftInBay();
+
+    // Parking area fill
     ctx.fillStyle = inBay ? "rgba(46, 213, 115, 0.28)" : "rgba(46, 213, 115, 0.12)";
     ctx.fillRect(x, y, bay.w, bay.h);
 
+    // Outer wingtip clearance box
     ctx.strokeStyle = "#2ed573";
     ctx.lineWidth = 3;
     ctx.setLineDash([12, 8]);
     ctx.strokeRect(x, y, bay.w, bay.h);
     ctx.setLineDash([]);
 
-    ctx.fillStyle = "rgba(46, 213, 115, 0.9)";
+    // Corner L-brackets for crisp parking bay look
+    const c = 18;
+    ctx.strokeStyle = "#f5b700";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x, y + c); ctx.lineTo(x, y); ctx.lineTo(x + c, y);
+    ctx.moveTo(x + bay.w - c, y); ctx.lineTo(x + bay.w, y); ctx.lineTo(x + bay.w, y + c);
+    ctx.moveTo(x, y + bay.h - c); ctx.lineTo(x, y + bay.h); ctx.lineTo(x + c, y + bay.h);
+    ctx.moveTo(x + bay.w - c, y + bay.h); ctx.lineTo(x + bay.w, y + bay.h); ctx.lineTo(x + bay.w, y + bay.h - c);
+    ctx.stroke();
+
+    // Center lead-in line and T stop bar
+    ctx.strokeStyle = "rgba(245, 183, 0, 0.7)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x + 12, bay.y);
+    ctx.lineTo(x + bay.w - 28, bay.y);
+    ctx.moveTo(x + bay.w - 28, bay.y - 22);
+    ctx.lineTo(x + bay.w - 28, bay.y + 22);
+    ctx.stroke();
+
+    // Gate/Parking label
+    ctx.fillStyle = "rgba(46, 213, 115, 0.95)";
     ctx.font = "bold 13px 'Segoe UI', sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(bay.label, bay.x, y + 20);
