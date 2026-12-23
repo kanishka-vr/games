@@ -300,6 +300,9 @@
     timeLimit = levelData.parTime + 15;
     timeRemaining = timeLimit;
     hitched = false;
+    warningText = "";
+    warningTimer = 0;
+    trafficPenaltyCooldown = 0;
 
     tug = {
       x: levelData.tug.x,
