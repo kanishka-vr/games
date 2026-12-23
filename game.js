@@ -20,6 +20,7 @@
   const hudHint = document.getElementById("hud-hint");
 
   const overlayMenu = document.getElementById("overlay-menu");
+  const overlayInstructions = document.getElementById("overlay-instructions");
   const overlayLevels = document.getElementById("overlay-levels");
   const overlayPause = document.getElementById("overlay-pause");
   const overlayResult = document.getElementById("overlay-result");
@@ -266,8 +267,8 @@
   }
 
   function showOverlay(target) {
-    [overlayMenu, overlayLevels, overlayPause, overlayResult].forEach((el) => {
-      el.classList.toggle("visible", el === target);
+    [overlayMenu, overlayInstructions, overlayLevels, overlayPause, overlayResult].forEach((el) => {
+      if (el) el.classList.toggle("visible", el === target);
     });
   }
 
@@ -1244,6 +1245,21 @@
   document.getElementById("btn-play").addEventListener("click", () => {
     if (audio) audio.unlock();
     startLevel(0);
+  });
+  document.getElementById("btn-menu-instructions").addEventListener("click", () => {
+    showOverlay(overlayInstructions);
+  });
+  document.getElementById("btn-instructions-play").addEventListener("click", () => {
+    if (audio) audio.unlock();
+    startLevel(0);
+  });
+  document.getElementById("btn-instructions-close").addEventListener("click", () => {
+    showOverlay(overlayMenu);
+  });
+  document.getElementById("btn-menu-restart").addEventListener("click", () => {
+    if (audio) audio.unlock();
+    btnResultNext.style.display = "";
+    startLevel(currentLevelIndex);
   });
   document.getElementById("btn-menu-levels").addEventListener("click", () => {
     buildLevelGrid();
