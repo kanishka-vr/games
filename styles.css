@@ -277,6 +277,38 @@ kbd {
   flex-wrap: wrap;
 }
 
+.guide-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  text-align: left;
+  margin: 14px 0 20px;
+}
+
+.guide-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.guide-card-full {
+  grid-column: 1 / -1;
+}
+
+.guide-card h3 {
+  font-size: 0.85rem;
+  color: var(--amber);
+  margin-bottom: 5px;
+  letter-spacing: 0.03em;
+}
+
+.guide-card p {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
 /* Level Grid */
 .level-grid {
   display: grid;

@@ -85,18 +85,34 @@
           <div class="panel panel-wide">
             <p class="eyebrow">FLIGHT DECK BRIEFING</p>
             <h2>How to Play</h2>
-            <p class="subtitle">
-              Drive your airport tug safely across the apron, connect to the assigned aircraft, and tow it into its destination gate before the timer runs out.
-            </p>
-            <div class="controls-grid">
-              <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>&uarr;</kbd><kbd>&larr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd><span>Drive &amp; Steer</span></div>
-              <div><kbd>Space</kbd><span>Connect / Disconnect</span></div>
-              <div><kbd>R</kbd><span>Restart Level</span></div>
-              <div><kbd>P</kbd><span>Pause / Resume</span></div>
+            <div class="guide-grid">
+              <div class="guide-card">
+                <h3>1. Tug Controls</h3>
+                <p><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&larr;</kbd><kbd>&rarr;</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to drive, reverse &amp; steer smoothly. Press <kbd>R</kbd> to restart or <kbd>P</kbd> to pause.</p>
+              </div>
+              <div class="guide-card">
+                <h3>2. Aircraft Towing</h3>
+                <p>Drive close to the aircraft's nose wheel until the ring turns <strong>green</strong>, then press <kbd>Space</kbd> to connect or disconnect the tow bar.</p>
+              </div>
+              <div class="guide-card">
+                <h3>3. Gate Destinations</h3>
+                <p>Check the <strong>GATE</strong> badge in the top bar or above the aircraft, and follow the dashed green guide line into the marked parking bay.</p>
+              </div>
+              <div class="guide-card">
+                <h3>4. Traffic Rules</h3>
+                <p>Watch out for fuel, baggage, ops, and catering vehicles on the <strong>SERVICE ROAD</strong>. Avoid blocking them or hitting buildings, carts, or cones.</p>
+              </div>
+              <div class="guide-card guide-card-full">
+                <h3>5. Scoring &amp; Timer</h3>
+                <p>
+                  <strong style="color:#2ed573">+500</strong> Gate delivered &middot;
+                  <strong style="color:#2ed573">+200</strong> Par-time bonus &middot;
+                  <strong style="color:#ff5c5c">-150</strong> Collision &middot;
+                  <strong style="color:#f5b700">-25/s</strong> Blocking traffic &middot;
+                  Finish before <strong>TIME LEFT</strong> hits 00:00!
+                </p>
+              </div>
             </div>
-            <p class="subtitle" style="margin-bottom: 18px;">
-              <strong>Scoring:</strong> +500 pts per gate &middot; +200 pts par bonus &middot; -150 pts collision &middot; -25 pts/s blocking traffic.
-            </p>
             <div class="panel-actions">
               <button id="btn-instructions-play" class="btn btn-primary" type="button">Play Now</button>
               <button id="btn-instructions-close" class="btn btn-secondary" type="button">Back</button>
