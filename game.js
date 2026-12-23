@@ -661,33 +661,39 @@
     ctx.stroke();
   }
 
-  function drawAircraft() {
+  function renderAircraftShape(x, y, angle, length, wingspan, isParked) {
     ctx.save();
-    ctx.translate(aircraft.x, aircraft.y);
-    ctx.rotate(aircraft.angle);
+    ctx.translate(x, y);
+    ctx.rotate(angle);
 
     // Shadow
     ctx.fillStyle = "rgba(0,0,0,0.28)";
     ctx.beginPath();
-    ctx.ellipse(4, 6, aircraft.length * 0.48, 15, 0, 0, Math.PI * 2);
+    ctx.ellipse(4, 6, length * 0.48, 15, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Main wings
-    ctx.fillStyle = "#cfd8e3";
+    ctx.fillStyle = isParked ? "#b8c4d1" : "#cfd8e3";
     ctx.strokeStyle = "#7e8e9f";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(14, 0);
-    ctx.lineTo(-22, -aircraft.wingspan * 0.48);
-    ctx.lineTo(-34, -aircraft.wingspan * 0.48);
+    ctx.lineTo(-22, -wingspan * 0.48);
+    ctx.lineTo(-34, -wingspan * 0.48);
     ctx.lineTo(-14, 0);
-    ctx.lineTo(-34, aircraft.wingspan * 0.48);
-    ctx.lineTo(-22, aircraft.wingspan * 0.48);
+    ctx.lineTo(-34, wingspan * 0.48);
+    ctx.lineTo(-22, wingspan * 0.48);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
+    // Engine pods under wings
+    ctx.fillStyle = "#52606d";
+    ctx.fillRect(-10, -wingspan * 0.24 - 5, 16, 10);
+    ctx.fillRect(-10, wingspan * 0.24 - 5, 16, 10);
+
     // Tailplane
+    ctx.fillStyle = isParked ? "#b8c4d1" : "#cfd8e3";
     ctx.beginPath();
     ctx.moveTo(-36, 0);
     ctx.lineTo(-54, -24);
@@ -700,19 +706,61 @@
     ctx.stroke();
 
     // Fuselage
-    ctx.fillStyle = "#f4f7fb";
+    ctx.fillStyle = isParked ? "#dce3ec" : "#f4f7fb";
     ctx.beginPath();
-    ctx.ellipse(0, 0, aircraft.length * 0.48, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, length * 0.48, 13, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     // Cockpit windshield
     ctx.fillStyle = "#26323f";
     ctx.beginPath();
-    ctx.arc(aircraft.length * 0.34, 0, 6, -Math.PI * 0.45, Math.PI * 0.45);
+    ctx.arc(length * 0.34, 0, 6, -Math.PI * 0.45, Math.PI * 0.45);
     ctx.fill();
 
+    // Tail livery stripe
+    ctx.fillStyle = isParked ? "#3aa0ff" : "#f5b700";
+    ctx.fillRect(-length * 0.46, -2.5, 22, 5);
+
     ctx.restore();
+  }
+
+  function drawParkedAircraft() {
+    const stands = [
+      { x: 140, y: 226, angle: Math.PI / 2, length: 92, wingspan: 96 },
+      { x: 380, y: 226, angle: Math.PI / 2, length: 92, wingspan: 96 },
+      { x: 720, y: 226, angle: Math.PI / 2, length: 92, wingspan: 96 },
+      { x: 960, y: 226, angle: Math.PI / 2, length: 92, wingspan: 96 },
+    ];
+
+    for (const s of stands) {
+      // Skip if near the active tug, active aircraft, or target bay
+      if (Math.hypot(s.x - aircraft.x, s.y - aircraft.y) < 120) continue;
+      if (Math.hypot(s.x - tug.x, s.y - tug.y) < 90) continue;
+      if (Math.hypot(s.x - levelData.bay.x, s.y - levelData.bay.y) < 125) continue;
+
+      let blocked = false;
+      for (const obs of levelData.obstacles) {
+        if (obs.type !== "cone" && rectCircleHit(obs.x, obs.y, obs.w, obs.h, s.x, s.y, 50)) {
+          blocked = true;
+          break;
+        }
+      }
+      if (!blocked) {
+        renderAircraftShape(s.x, s.y, s.angle, s.length, s.wingspan, true);
+      }
+    }
+  }
+
+  function drawAircraft() {
+    renderAircraftShape(
+      aircraft.x,
+      aircraft.y,
+      aircraft.angle,
+      aircraft.length,
+      aircraft.wingspan,
+      false
+    );
 
     // Nose wheel hitch indicator ring when unhitched
     if (!hitched) {
@@ -759,6 +807,7 @@
     if (!levelData) return;
     drawBay(levelData.bay);
     drawObstacles();
+    drawParkedAircraft();
     drawTowBar();
     drawAircraft();
     drawTug();
