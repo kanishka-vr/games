@@ -38,6 +38,8 @@
   let mode = "menu"; // "menu" | "playing" | "paused" | "won" | "crashed"
   let currentLevelIndex = 0;
   let elapsed = 0;
+  let timeLimit = 55;
+  let timeRemaining = 55;
   let lastFrame = 0;
   let hitched = false;
   let tug = null;
@@ -286,6 +288,8 @@
     currentLevelIndex = Math.max(0, Math.min(levels.length - 1, index));
     levelData = levels[currentLevelIndex];
     elapsed = 0;
+    timeLimit = levelData.parTime + 15;
+    timeRemaining = timeLimit;
     hitched = false;
 
     tug = {
@@ -309,7 +313,8 @@
     hudLevel.textContent = `${levelData.id} / ${levels.length}`;
     if (hudGate) hudGate.textContent = levelData.bay.label;
     hudPar.textContent = formatTime(levelData.parTime);
-    hudTime.textContent = "00:00";
+    hudTime.textContent = formatTime(timeRemaining);
+    hudTime.style.color = "";
     hudHint.textContent = levelData.hint;
     initTraffic(levelData.id);
     updateStatusHud();
@@ -478,11 +483,37 @@
     showOverlay(overlayResult);
   }
 
+  function triggerTimeUp() {
+    mode = "crashed";
+    showWarning("⚠ TIME'S UP! Shift limit exceeded.", 3.0);
+    resultEyebrow.textContent = "TIME EXPIRED";
+    resultTitle.textContent = "Time's Up!";
+    resultMessage.textContent = `You ran out of time to reach ${levelData.bay.label}.`;
+    resultMeta.innerHTML = `<span>Level: <strong>${levelData.id}</strong></span><span>Total Score: <strong>${totalScore}</strong></span>`;
+    btnResultNext.textContent = "Next Level";
+    btnResultNext.style.display = "none";
+    showOverlay(overlayResult);
+  }
+
   function update(dt) {
     if (mode !== "playing") return;
 
     elapsed += dt;
-    hudTime.textContent = formatTime(elapsed);
+    timeRemaining = Math.max(0, timeLimit - elapsed);
+    hudTime.textContent = formatTime(timeRemaining);
+
+    if (timeRemaining <= 10) {
+      hudTime.style.color = "#ff5c5c";
+    } else if (timeRemaining <= 20) {
+      hudTime.style.color = "#f5b700";
+    } else {
+      hudTime.style.color = "";
+    }
+
+    if (timeRemaining <= 0) {
+      triggerTimeUp();
+      return;
+    }
 
     const throttle =
       (keys["ArrowUp"] || keys["KeyW"] ? 1 : 0) -
