@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2D Airport Tug</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <div class="app-shell">
+        <header class="hud">
+            <div class="hud-brand">
+                <span class="beacon" aria-hidden="true"></span>
+                <h1>AIRPORT TUG</h1>
+            </div>
+
+            <div class="hud-stats">
+                <div class="stat">
+                    <span class="stat-label">LEVEL</span>
+                    <span class="stat-value" id="hud-level">1 / 10</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">GATE</span>
+                    <span class="stat-value" id="hud-gate">GATE A1</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">STATUS</span>
+                    <span class="stat-value status-pill" id="hud-status">UNHITCHED</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">SCORE</span>
+                    <span class="stat-value" id="hud-score">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">TIME LEFT</span>
+                    <span class="stat-value" id="hud-time">00:55</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">PAR</span>
+                    <span class="stat-value" id="hud-par">00:45</span>
+                </div>
+            </div>
+
+            <div class="hud-actions">
+                <button id="btn-sound" class="btn btn-secondary" type="button" title="Toggle Sound">Sound: ON</button>
+                <button id="btn-levels" class="btn btn-secondary" type="button">Levels</button>
+                <button id="btn-restart" class="btn btn-secondary" type="button" title="Restart (R)">Restart</button>
+                <button id="btn-pause" class="btn btn-secondary" type="button" title="Pause (P)">Pause</button>
+            </div>
+        </header>
+
+        <main class="stage-wrap">
+            <div class="canvas-frame">
+                <canvas id="game-canvas" width="1100" height="620" aria-label="2D Airport Tug game canvas"></canvas>
+
+                <!-- Start / Title Overlay -->
+                <div id="overlay-menu" class="overlay visible">
+                    <div class="panel">
+                        <p class="eyebrow">GROUND OPERATIONS SIMULATOR</p>
+                        <h2>AIRPORT TUG</h2>
+                        <p class="subtitle">
+                            Drive the pushback tug, hitch to the aircraft nose wheel, and guide it safely into the
+                            marked parking bay
+                            across <strong>10 levels</strong>.
+                        </p>
+                        <div class="controls-grid">
+                            <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or
+                                <kbd>&uarr;</kbd><kbd>&larr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd><span>Drive &amp;
+                                    Steer</span>
+                            </div>
+                            <div><kbd>Space</kbd><span>Hitch / Unhitch</span></div>
+                            <div><kbd>R</kbd><span>Restart Level</span></div>
+                            <div><kbd>P</kbd><span>Pause</span></div>
+                        </div>
+                        <div class="panel-actions">
+                            <button id="btn-play" class="btn btn-primary" type="button">Play</button>
+                            <button id="btn-menu-instructions" class="btn btn-secondary"
+                                type="button">Instructions</button>
+                            <button id="btn-menu-levels" class="btn btn-secondary" type="button">Level Select</button>
+                            <button id="btn-menu-restart" class="btn btn-secondary" type="button">Restart</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instructions Overlay -->
+                <div id="overlay-instructions" class="overlay">
+                    <div class="panel panel-wide">
+                        <p class="eyebrow">FLIGHT DECK BRIEFING</p>
+                        <h2>How to Play</h2>
+                        <div class="guide-grid">
+                            <div class="guide-card">
+                                <h3>1. Tug Controls</h3>
+                                <p><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&larr;</kbd><kbd>&rarr;</kbd> or
+                                    <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to drive, reverse &amp; steer
+                                    smoothly. Press <kbd>R</kbd> to restart or <kbd>P</kbd> to pause.</p>
+                            </div>
+                            <div class="guide-card">
+                                <h3>2. Aircraft Towing</h3>
+                                <p>Drive close to the aircraft's nose wheel until the ring turns <strong>green</strong>,
+                                    then press <kbd>Space</kbd> to connect or disconnect the tow bar.</p>
+                            </div>
+                            <div class="guide-card">
+                                <h3>3. Gate Destinations</h3>
+                                <p>Check the <strong>GATE</strong> badge in the top bar or above the aircraft, and
+                                    follow the dashed green guide line into the marked parking bay.</p>
+                            </div>
+                            <div class="guide-card">
+                                <h3>4. Traffic Rules</h3>
+                                <p>Watch out for fuel, baggage, ops, and catering vehicles on the <strong>SERVICE
+                                        ROAD</strong>. Avoid blocking them or hitting buildings, carts, or cones.</p>
+                            </div>
+                            <div class="guide-card guide-card-full">
+                                <h3>5. Scoring &amp; Timer</h3>
+                                <p>
+                                    <strong style="color:#2ed573">+500</strong> Gate delivered &middot;
+                                    <strong style="color:#2ed573">+200</strong> Par-time bonus &middot;
+                                    <strong style="color:#ff5c5c">-150</strong> Collision &middot;
+                                    <strong style="color:#f5b700">-25/s</strong> Blocking traffic &middot;
+                                    Finish before <strong>TIME LEFT</strong> hits 00:00!
+                                </p>
+                            </div>
+                        </div>
+                        <div class="panel-actions">
+                            <button id="btn-instructions-play" class="btn btn-primary" type="button">Play Now</button>
+                            <button id="btn-instructions-close" class="btn btn-secondary" type="button">Back</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Level Select Overlay -->
+                <div id="overlay-levels" class="overlay">
+                    <div class="panel panel-wide">
+                        <p class="eyebrow">FLIGHT DECK</p>
+                        <h2>Select Level (1–10)</h2>
+                        <div id="level-grid" class="level-grid"></div>
+                        <div class="panel-actions">
+                            <button id="btn-levels-close" class="btn btn-secondary" type="button">Close</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pause Overlay -->
+                <div id="overlay-pause" class="overlay">
+                    <div class="panel">
+                        <p class="eyebrow">HOLD SHORT</p>
+                        <h2>Paused</h2>
+                        <div class="panel-actions">
+                            <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+                            <button id="btn-pause-restart" class="btn btn-secondary" type="button">Restart</button>
+                            <button id="btn-pause-menu" class="btn btn-secondary" type="button">Main Menu</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Level Complete / Fail Overlay -->
+                <div id="overlay-result" class="overlay">
+                    <div class="panel">
+                        <p class="eyebrow" id="result-eyebrow">GATE CLEARED</p>
+                        <h2 id="result-title">Level Complete!</h2>
+                        <p class="subtitle" id="result-message">Aircraft parked inside the bay.</p>
+                        <div class="result-meta" id="result-meta"></div>
+                        <div class="panel-actions">
+                            <button id="btn-result-next" class="btn btn-primary" type="button">Next Level</button>
+                            <button id="btn-result-retry" class="btn btn-secondary" type="button">Restore</button>
+                            <button id="btn-result-levels" class="btn btn-secondary" type="button">Levels</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer-bar">
+            <span id="hud-hint">Drive close to the aircraft nose wheel and press Space to hitch.</span>
+            <span class="footer-right">Canvas: 1100 &times; 620 &middot; 10 Playable Levels</span>
+        </footer>
+    </div>
+
+    <script src="levels.js"></script>
+    <script src="audio.js"></script>
+    <script src="game.js"></script>
+</body>
+
+</html>
