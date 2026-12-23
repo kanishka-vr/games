@@ -113,6 +113,7 @@
       y: levelData.tug.y,
       angle: levelData.tug.angle,
       speed: 0,
+      steerAngle: 0,
       w: 44,
       h: 24,
     };
@@ -286,48 +287,67 @@
       (keys["ArrowRight"] || keys["KeyD"] ? 1 : 0) -
       (keys["ArrowLeft"] || keys["KeyA"] ? 1 : 0);
 
-    const maxSpeed = hitched ? 130 : 210;
-    const accel = hitched ? 220 : 340;
-    const drag = 260;
+    const maxForward = hitched ? 135 : 220;
+    const maxReverse = hitched ? 85 : 130;
+    const accelForward = hitched ? 210 : 340;
+    const accelReverse = hitched ? 160 : 250;
+    const brakePower = 480;
+    const drag = 190;
 
-    if (throttle !== 0) {
-      tug.speed += throttle * accel * dt;
+    // Forward / reverse throttle with smooth braking when switching direction
+    if (throttle > 0) {
+      if (tug.speed < 0) {
+        tug.speed = Math.min(0, tug.speed + brakePower * dt);
+      } else {
+        tug.speed += accelForward * dt;
+      }
+    } else if (throttle < 0) {
+      if (tug.speed > 0) {
+        tug.speed = Math.max(0, tug.speed - brakePower * dt);
+      } else {
+        tug.speed -= accelReverse * dt;
+      }
     } else if (tug.speed > 0) {
       tug.speed = Math.max(0, tug.speed - drag * dt);
     } else if (tug.speed < 0) {
       tug.speed = Math.min(0, tug.speed + drag * dt);
     }
-    tug.speed = Math.max(-maxSpeed * 0.65, Math.min(maxSpeed, tug.speed));
+    tug.speed = Math.max(-maxReverse, Math.min(maxForward, tug.speed));
 
-    const speedFactor = Math.abs(tug.speed) / maxSpeed;
-    const steerDir = tug.speed >= -5 ? 1 : -1;
-    const turnRate = hitched ? 2.1 : 3.0;
-    if (Math.abs(tug.speed) > 4) {
-      tug.angle += steer * turnRate * (0.4 + 0.6 * speedFactor) * steerDir * dt;
+    // Smooth interpolated steering angle
+    const maxSteer = hitched ? 0.65 : 0.9;
+    const targetSteer = steer * maxSteer;
+    const steerLerp = Math.min(1, dt * 8.5);
+    tug.steerAngle += (targetSteer - tug.steerAngle) * steerLerp;
+
+    const speedRatio = Math.min(1, Math.abs(tug.speed) / maxForward);
+    const turnRate = hitched ? 2.4 : 3.4;
+    if (Math.abs(tug.speed) > 3) {
+      const dir = tug.speed >= 0 ? 1 : -1;
+      tug.angle += tug.steerAngle * turnRate * (0.35 + 0.65 * speedRatio) * dir * dt;
     }
 
     tug.x += Math.cos(tug.angle) * tug.speed * dt;
     tug.y += Math.sin(tug.angle) * tug.speed * dt;
 
-    // Keep the tug smoothly inside the airport apron boundaries
-    const margin = 38;
-    const minX = margin;
-    const maxX = CANVAS_W - margin;
-    const minY = margin;
-    const maxY = CANVAS_H - margin;
+    // Prevent the tug from leaving the airport apron & road boundaries (stay below runway)
+    const minX = 38;
+    const maxX = CANVAS_W - 38;
+    const minY = 108;
+    const maxY = CANVAS_H - 36;
     if (tug.x < minX) {
       tug.x = minX;
-      tug.speed *= 0.2;
+      tug.speed *= 0.25;
     } else if (tug.x > maxX) {
       tug.x = maxX;
-      tug.speed *= 0.2;
+      tug.speed *= 0.25;
     }
     if (tug.y < minY) {
       tug.y = minY;
-      tug.speed *= 0.2;
+      tug.speed *= 0.25;
     } else if (tug.y > maxY) {
       tug.y = maxY;
-      tug.speed *= 0.2;
+      tug.speed *= 0.25;
     }
 
     // Tow bar physics when hitched
@@ -781,6 +801,20 @@
     ctx.save();
     ctx.translate(tug.x, tug.y);
     ctx.rotate(tug.angle);
+
+    // Rear wheels
+    ctx.fillStyle = "#11161c";
+    ctx.fillRect(-16, -tug.h / 2 - 3, 10, 4);
+    ctx.fillRect(-16, tug.h / 2 - 1, 10, 4);
+
+    // Front steerable wheels
+    for (const wy of [-tug.h / 2 - 1, tug.h / 2 + 1]) {
+      ctx.save();
+      ctx.translate(12, wy);
+      ctx.rotate(tug.steerAngle * 0.6);
+      ctx.fillRect(-5, -2, 10, 4);
+      ctx.restore();
+    }
 
     // Body
     ctx.fillStyle = "#f5b700";
