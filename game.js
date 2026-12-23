@@ -476,11 +476,16 @@
       audio.playLevelComplete();
     }
 
+    const completedCount = Object.keys(progress.completed).length;
     const isFinal = currentLevelIndex === levels.length - 1;
-    resultEyebrow.textContent = isFinal ? "SHIFT COMPLETE" : "GATE CLEARED";
+    resultEyebrow.textContent = isFinal ? "SHIFT COMPLETE" : "GATE CLEARED — YOU WIN!";
     resultTitle.textContent = isFinal ? "All 10 Levels Complete!" : `Level ${id} Complete!`;
     resultMessage.textContent = `Parked inside ${levelData.bay.label}. (+${earned} pts${parBonus ? " incl. par bonus!" : ""})`;
-    resultMeta.innerHTML = `<span>Time: <strong>${formatTime(elapsed)}</strong></span><span>Total Score: <strong>${totalScore}</strong></span>`;
+    resultMeta.innerHTML =
+      `<span>Final Score: <strong>${totalScore}</strong></span>` +
+      `<span>Completed: <strong>${completedCount} / ${levels.length}</strong></span>` +
+      `<span>Time: <strong>${formatTime(elapsed)}</strong></span>`;
+    btnResultNext.style.display = "";
     btnResultNext.textContent = isFinal ? "Play Level 1" : "Next Level";
     showOverlay(overlayResult);
   }
@@ -492,24 +497,32 @@
       audio.updateEngine(0, false);
       audio.playCollision();
     }
+    const completedCount = Object.keys(progress.completed).length;
     showWarning(`⚠ ${reason} (-150 pts)`, 3.0);
-    resultEyebrow.textContent = "GROUND INCIDENT";
+    resultEyebrow.textContent = "GAME OVER";
     resultTitle.textContent = "Collision!";
     resultMessage.textContent = `${reason} (-150 pts)`;
-    resultMeta.innerHTML = `<span>Level: <strong>${levelData.id}</strong></span><span>Total Score: <strong>${totalScore}</strong></span>`;
-    btnResultNext.textContent = "Next Level";
+    resultMeta.innerHTML =
+      `<span>Final Score: <strong>${totalScore}</strong></span>` +
+      `<span>Completed: <strong>${completedCount} / ${levels.length}</strong></span>`;
     btnResultNext.style.display = "none";
     showOverlay(overlayResult);
   }
 
   function triggerTimeUp() {
     mode = "crashed";
+    if (audio) {
+      audio.updateEngine(0, false);
+      audio.playCollision();
+    }
+    const completedCount = Object.keys(progress.completed).length;
     showWarning("⚠ TIME'S UP! Shift limit exceeded.", 3.0);
-    resultEyebrow.textContent = "TIME EXPIRED";
+    resultEyebrow.textContent = "GAME OVER";
     resultTitle.textContent = "Time's Up!";
     resultMessage.textContent = `You ran out of time to reach ${levelData.bay.label}.`;
-    resultMeta.innerHTML = `<span>Level: <strong>${levelData.id}</strong></span><span>Total Score: <strong>${totalScore}</strong></span>`;
-    btnResultNext.textContent = "Next Level";
+    resultMeta.innerHTML =
+      `<span>Final Score: <strong>${totalScore}</strong></span>` +
+      `<span>Completed: <strong>${completedCount} / ${levels.length}</strong></span>`;
     btnResultNext.style.display = "none";
     showOverlay(overlayResult);
   }
