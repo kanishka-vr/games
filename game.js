@@ -52,14 +52,43 @@
     hudHint.textContent = msg;
   }
 
-  function initTraffic() {
+  function initTraffic(levelId = 1) {
     // Designated eastbound (y=561) and westbound (y=581) lanes on the SERVICE ROAD
+    const speedBoost = levelId >= 6 ? 1.35 : levelId >= 4 ? 1.18 : 1.0;
     traffic = [
-      { kind: "fuel", x: 140, y: 561, dir: 1, baseSpeed: 68, speed: 68, w: 46, h: 16, color: "#d9534f", label: "FUEL" },
-      { kind: "baggage", x: 640, y: 561, dir: 1, baseSpeed: 56, speed: 56, w: 38, h: 14, color: "#3aa0ff", label: "BAG" },
-      { kind: "van", x: 900, y: 581, dir: -1, baseSpeed: 76, speed: 76, w: 32, h: 14, color: "#e8eef5", label: "OPS" },
-      { kind: "catering", x: 420, y: 581, dir: -1, baseSpeed: 52, speed: 52, w: 44, h: 16, color: "#2ed573", label: "CAT" },
+      { kind: "fuel", x: 140, y: 561, dir: 1, baseSpeed: 68 * speedBoost, speed: 68 * speedBoost, w: 46, h: 16, color: "#d9534f", label: "FUEL" },
+      { kind: "baggage", x: 640, y: 561, dir: 1, baseSpeed: 56 * speedBoost, speed: 56 * speedBoost, w: 38, h: 14, color: "#3aa0ff", label: "BAG" },
+      { kind: "van", x: 900, y: 581, dir: -1, baseSpeed: 76 * speedBoost, speed: 76 * speedBoost, w: 32, h: 14, color: "#e8eef5", label: "OPS" },
+      { kind: "catering", x: 420, y: 581, dir: -1, baseSpeed: 52 * speedBoost, speed: 52 * speedBoost, w: 44, h: 16, color: "#2ed573", label: "CAT" },
     ];
+    if (levelId >= 4) {
+      traffic.push({
+        kind: "gpu",
+        x: 380,
+        y: 561,
+        dir: 1,
+        baseSpeed: 62 * speedBoost,
+        speed: 62 * speedBoost,
+        w: 36,
+        h: 15,
+        color: "#f5b700",
+        label: "GPU",
+      });
+    }
+    if (levelId >= 6) {
+      traffic.push({
+        kind: "shuttle",
+        x: 160,
+        y: 581,
+        dir: -1,
+        baseSpeed: 64 * speedBoost,
+        speed: 64 * speedBoost,
+        w: 48,
+        h: 16,
+        color: "#a78bfa",
+        label: "BUS",
+      });
+    }
   }
 
   function updateTraffic(dt) {
@@ -149,14 +178,14 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         return {
-          unlocked: Math.max(3, Number(parsed.unlocked) || 3),
+          unlocked: Math.max(6, Number(parsed.unlocked) || 6),
           completed: parsed.completed || {},
         };
       }
     } catch (_) {
       // ignore storage errors
     }
-    return { unlocked: 3, completed: {} };
+    return { unlocked: 6, completed: {} };
   }
 
   function saveProgress() {
@@ -230,6 +259,7 @@
     hudPar.textContent = formatTime(levelData.parTime);
     hudTime.textContent = "00:00";
     hudHint.textContent = levelData.hint;
+    initTraffic(levelData.id);
     updateStatusHud();
   }
 
