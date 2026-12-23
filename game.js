@@ -42,6 +42,90 @@
   let tug = null;
   let aircraft = null;
   let levelData = null;
+  let traffic = [];
+
+  function initTraffic() {
+    // Designated eastbound (y=561) and westbound (y=581) lanes on the SERVICE ROAD
+    traffic = [
+      { kind: "fuel", x: 140, y: 561, dir: 1, baseSpeed: 68, speed: 68, w: 46, h: 16, color: "#d9534f", label: "FUEL" },
+      { kind: "baggage", x: 640, y: 561, dir: 1, baseSpeed: 56, speed: 56, w: 38, h: 14, color: "#3aa0ff", label: "BAG" },
+      { kind: "van", x: 900, y: 581, dir: -1, baseSpeed: 76, speed: 76, w: 32, h: 14, color: "#e8eef5", label: "OPS" },
+      { kind: "catering", x: 420, y: 581, dir: -1, baseSpeed: 52, speed: 52, w: 44, h: 16, color: "#2ed573", label: "CAT" },
+    ];
+  }
+
+  function updateTraffic(dt) {
+    for (const v of traffic) {
+      // Yield smoothly if the player's tug or aircraft is directly ahead on the service road
+      let shouldYield = false;
+      const checkTargets = [
+        { x: tug.x, y: tug.y, r: 42 },
+        { x: aircraft.x, y: aircraft.y, r: 62 },
+      ];
+      for (const t of checkTargets) {
+        const ahead = (t.x - v.x) * v.dir;
+        const lateral = Math.abs(t.y - v.y);
+        if (ahead > 0 && ahead < 85 && lateral < t.r * 0.55) {
+          shouldYield = true;
+          break;
+        }
+      }
+
+      // Also keep safe following distance from other traffic in the same lane
+      for (const other of traffic) {
+        if (other === v || other.dir !== v.dir) continue;
+        const ahead = (other.x - v.x) * v.dir;
+        if (ahead > 0 && ahead < 90) {
+          shouldYield = true;
+          break;
+        }
+      }
+
+      const targetSpeed = shouldYield ? 0 : v.baseSpeed;
+      v.speed += (targetSpeed - v.speed) * Math.min(1, dt * 4.5);
+      v.x += v.dir * v.speed * dt;
+
+      // Wrap cleanly around the service road ends
+      if (v.dir > 0 && v.x > CANVAS_W + 40) v.x = -40;
+      if (v.dir < 0 && v.x < -40) v.x = CANVAS_W + 40;
+    }
+  }
+
+  function drawTraffic() {
+    for (const v of traffic) {
+      ctx.save();
+      ctx.translate(v.x, v.y);
+      if (v.dir < 0) ctx.rotate(Math.PI);
+
+      // Shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+      ctx.fillRect(-v.w / 2 + 2, -v.h / 2 + 3, v.w, v.h);
+
+      // Vehicle body
+      ctx.fillStyle = v.color;
+      ctx.strokeStyle = "#182028";
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-v.w / 2, -v.h / 2, v.w, v.h);
+      ctx.strokeRect(-v.w / 2, -v.h / 2, v.w, v.h);
+
+      // Windshield
+      ctx.fillStyle = "#1f2a35";
+      ctx.fillRect(v.w / 2 - 11, -v.h / 2 + 2, 7, v.h - 4);
+
+      // Headlights
+      ctx.fillStyle = "#fff6b0";
+      ctx.fillRect(v.w / 2 - 1, -v.h / 2 + 2, 2, 3);
+      ctx.fillRect(v.w / 2 - 1, v.h / 2 - 5, 2, 3);
+
+      // Amber beacon
+      ctx.fillStyle = "#f5b700";
+      ctx.beginPath();
+      ctx.arc(-4, 0, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+  }
 
   const keys = Object.create(null);
 
@@ -373,6 +457,8 @@
       triggerCrash(crashReason);
       return;
     }
+
+    updateTraffic(dt);
 
     if (isAircraftInBay()) {
       btnResultNext.style.display = "";
@@ -905,6 +991,7 @@
     drawBay(levelData.bay);
     drawObstacles();
     drawParkedAircraft();
+    drawTraffic();
     drawTowBar();
     drawAircraft();
     drawTug();
@@ -1006,6 +1093,7 @@
   });
 
   // Boot
+  initTraffic();
   loadLevel(0);
   buildLevelGrid();
   requestAnimationFrame(loop);
