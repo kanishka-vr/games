@@ -149,14 +149,14 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         return {
-          unlocked: Math.max(1, Number(parsed.unlocked) || 1),
+          unlocked: Math.max(3, Number(parsed.unlocked) || 3),
           completed: parsed.completed || {},
         };
       }
     } catch (_) {
       // ignore storage errors
     }
-    return { unlocked: 1, completed: {} };
+    return { unlocked: 3, completed: {} };
   }
 
   function saveProgress() {
