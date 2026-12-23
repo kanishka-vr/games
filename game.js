@@ -14,6 +14,7 @@
   const hudLevel = document.getElementById("hud-level");
   const hudGate = document.getElementById("hud-gate");
   const hudStatus = document.getElementById("hud-status");
+  const hudScore = document.getElementById("hud-score");
   const hudTime = document.getElementById("hud-time");
   const hudPar = document.getElementById("hud-par");
   const hudHint = document.getElementById("hud-hint");
@@ -45,6 +46,19 @@
   let traffic = [];
   let warningText = "";
   let warningTimer = 0;
+  let trafficPenaltyCooldown = 0;
+  let totalScore = 0;
+
+  function updateScoreHud() {
+    if (hudScore) hudScore.textContent = String(totalScore);
+  }
+
+  function addScore(delta) {
+    totalScore = Math.max(0, totalScore + delta);
+    progress.score = totalScore;
+    saveProgress();
+    updateScoreHud();
+  }
 
   function showWarning(msg, duration = 1.6) {
     warningText = msg;
@@ -154,7 +168,11 @@
       }
 
       if (blockedByPlayer) {
-        showWarning("⚠ WARNING: Blocking airport traffic! Please clear the service road.", 0.6);
+        showWarning("⚠ WARNING: Blocking airport traffic! Please clear the service road. (-25 pts)", 0.6);
+        if (trafficPenaltyCooldown <= 0) {
+          addScore(-25);
+          trafficPenaltyCooldown = 1.0;
+        }
       }
 
       const targetSpeed = shouldYield ? 0 : v.baseSpeed;
@@ -213,12 +231,13 @@
         return {
           unlocked: 10,
           completed: parsed.completed || {},
+          score: Math.max(0, Number(parsed.score) || 0),
         };
       }
     } catch (_) {
       // ignore storage errors
     }
-    return { unlocked: 10, completed: {} };
+    return { unlocked: 10, completed: {}, score: 0 };
   }
 
   function saveProgress() {
@@ -433,22 +452,27 @@
     }
     saveProgress();
 
+    const parBonus = elapsed <= levelData.parTime ? 200 : 0;
+    const earned = 500 + parBonus;
+    addScore(earned);
+
     const isFinal = currentLevelIndex === levels.length - 1;
     resultEyebrow.textContent = isFinal ? "SHIFT COMPLETE" : "GATE CLEARED";
     resultTitle.textContent = isFinal ? "All 10 Levels Complete!" : `Level ${id} Complete!`;
-    resultMessage.textContent = `Parked inside ${levelData.bay.label}.`;
-    resultMeta.innerHTML = `<span>Time: <strong>${formatTime(elapsed)}</strong></span><span>Par: <strong>${formatTime(levelData.parTime)}</strong></span>`;
+    resultMessage.textContent = `Parked inside ${levelData.bay.label}. (+${earned} pts${parBonus ? " incl. par bonus!" : ""})`;
+    resultMeta.innerHTML = `<span>Time: <strong>${formatTime(elapsed)}</strong></span><span>Total Score: <strong>${totalScore}</strong></span>`;
     btnResultNext.textContent = isFinal ? "Play Level 1" : "Next Level";
     showOverlay(overlayResult);
   }
 
   function triggerCrash(reason) {
     mode = "crashed";
-    showWarning(`⚠ ${reason}`, 3.0);
+    addScore(-150);
+    showWarning(`⚠ ${reason} (-150 pts)`, 3.0);
     resultEyebrow.textContent = "GROUND INCIDENT";
     resultTitle.textContent = "Collision!";
-    resultMessage.textContent = reason;
-    resultMeta.innerHTML = `<span>Level: <strong>${levelData.id}</strong></span><span>Time: <strong>${formatTime(elapsed)}</strong></span>`;
+    resultMessage.textContent = `${reason} (-150 pts)`;
+    resultMeta.innerHTML = `<span>Level: <strong>${levelData.id}</strong></span><span>Total Score: <strong>${totalScore}</strong></span>`;
     btnResultNext.textContent = "Next Level";
     btnResultNext.style.display = "none";
     showOverlay(overlayResult);
@@ -552,6 +576,9 @@
 
     if (warningTimer > 0) {
       warningTimer = Math.max(0, warningTimer - dt);
+    }
+    if (trafficPenaltyCooldown > 0) {
+      trafficPenaltyCooldown = Math.max(0, trafficPenaltyCooldown - dt);
     }
 
     updateTraffic(dt);
@@ -1211,6 +1238,8 @@
   });
 
   // Boot
+  totalScore = progress.score || 0;
+  updateScoreHud();
   initTraffic();
   loadLevel(0);
   buildLevelGrid();
