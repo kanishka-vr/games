@@ -164,6 +164,7 @@
     if (mode !== "playing") return;
     if (hitched) {
       hitched = false;
+      hudHint.textContent = "Unhitched. Drive close to the aircraft nose wheel and press Space to reconnect.";
       updateStatusHud();
       return;
     }
@@ -171,6 +172,7 @@
     const dist = Math.hypot(tug.x - nose.x, tug.y - nose.y);
     if (dist <= 62) {
       hitched = true;
+      hudHint.textContent = `Connected! Pull the aircraft into ${levelData.bay.label}.`;
       updateStatusHud();
     }
   }
@@ -673,12 +675,37 @@
     if (!hitched) return;
     const rear = getTugRearPos();
     const nose = getNoseWheelPos();
+
+    // Subtle dashed guide line from aircraft to assigned gate
+    ctx.save();
+    ctx.strokeStyle = "rgba(46, 213, 115, 0.35)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 10]);
+    ctx.beginPath();
+    ctx.moveTo(aircraft.x, aircraft.y);
+    ctx.lineTo(levelData.bay.x, levelData.bay.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // Tow bar shaft
     ctx.strokeStyle = "#f5b700";
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(rear.x, rear.y);
     ctx.lineTo(nose.x, nose.y);
     ctx.stroke();
+
+    // Hitch pins at both ends
+    ctx.fillStyle = "#1a2026";
+    ctx.strokeStyle = "#f5b700";
+    ctx.lineWidth = 2;
+    for (const pt of [rear, nose]) {
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
   }
 
   function renderAircraftShape(x, y, angle, length, wingspan, isParked) {
@@ -782,7 +809,7 @@
       false
     );
 
-    // Nose wheel hitch indicator ring when unhitched
+    // Nose wheel hitch indicator ring & connect prompt when unhitched
     if (!hitched) {
       const nose = getNoseWheelPos();
       const dist = Math.hypot(tug.x - nose.x, tug.y - nose.y);
@@ -794,6 +821,15 @@
       ctx.arc(nose.x, nose.y, inRange ? 18 : 14, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
+
+      if (inRange && mode === "playing") {
+        ctx.fillStyle = "rgba(17, 22, 28, 0.85)";
+        ctx.fillRect(nose.x - 58, nose.y - 42, 116, 20);
+        ctx.fillStyle = "#2ed573";
+        ctx.font = "bold 11px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("SPACE: CONNECT", nose.x, nose.y - 28);
+      }
     }
   }
 
